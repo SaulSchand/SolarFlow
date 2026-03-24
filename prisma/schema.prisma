@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  SALES
+}
+
+enum LeadClassification {
+  HOT
+  WARM
+  COLD
+  INVALID
+}
+
+enum LeadStatus {
+  NEW
+  QUALIFYING
+  CONTACTED
+  PROPOSAL
+  WON
+  LOST
+}
+
+enum InterestLevel {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum UrgencyLevel {
+  IMMEDIATE
+  THIS_MONTH
+  EXPLORING
+}
+
+enum PropertyType {
+  RESIDENTIAL
+  COMMERCIAL
+  RURAL
+}
+
+enum OwnershipType {
+  OWNER
+  TENANT
+  BUSINESS_OWNER
+}
+
+enum MessageChannel {
+  WEB_FORM
+  WHATSAPP
+  CHAT
+  EMAIL
+}
+
+enum SenderType {
+  LEAD
+  AI
+  USER
+  SYSTEM
+}
+
+enum FollowUpStatus {
+  PENDING
+  SENT
+  CANCELED
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String
+  email         String     @unique
+  passwordHash  String
+  role          UserRole   @default(SALES)
+  createdAt     DateTime   @default(now())
+  assignedLeads Lead[]     @relation("LeadAssignee")
+  loginVerifications LoginVerification[]
+  notes         LeadNote[]
+}
+
+model LoginVerification {
+  id         String   @id @default(cuid())
+  userId     String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int      @default(0)
+  consumedAt DateTime?
+  lastSentAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model Lead {
+  id             String             @id @default(cuid())
+  name           String
+  phone          String
+  email          String?
+  city           String
+  state          String
+  propertyType   PropertyType
+  averageBill    Int
+  ownershipType  OwnershipType
+  areaAvailable  Int?
+  interestLevel  InterestLevel
+  urgency        UrgencyLevel
+  classification LeadClassification
+  status         LeadStatus         @default(NEW)
+  assignedUserId String?
+  source         String
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  assignedUser   User?              @relation("LeadAssignee", fields: [assignedUserId], references: [id])
+  messages       Message[]
+  summary        LeadSummary?
+  followUps      FollowUp[]
+  notes          LeadNote[]
+}
+
+model Message {
+  id         String         @id @default(cuid())
+  leadId     String
+  channel    MessageChannel
+  senderType SenderType
+  body       String
+  timestamp  DateTime       @default(now())
+  lead       Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model LeadSummary {
+  id             String   @id @default(cuid())
+  leadId         String   @unique
+  aiSummary      String
+  recommendation String
+  generatedAt    DateTime @default(now())
+  lead           Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model FollowUp {
+  id           String         @id @default(cuid())
+  leadId       String
+  scheduledFor DateTime
+  status       FollowUpStatus @default(PENDING)
+  templateKey  String
+  sentAt       DateTime?
+  lead         Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model CompanySetting {
+  id                  String   @id @default(cuid())
+  companyName         String
+  coverageArea        String
+  workingHours        String
+  welcomeMessage      String
+  followUpDelayHours  Int      @default(6)
+  classificationRules Json
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String
+  userId    String
+  noteText  String
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

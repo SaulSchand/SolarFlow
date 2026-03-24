@@ -1,0 +1,191 @@
+[
+  {
+    "scenario": "Hot residential lead",
+    "description": "Lead residencial com conta alta e urgencia imediata, deve gerar classificacao HOT.",
+    "payload": {
+      "name": "Ana Beatriz Souza",
+      "phone": "+55 11 99999-1234",
+      "email": "ana.souza@example.com",
+      "city": "Campinas",
+      "state": "SP",
+      "propertyType": "RESIDENTIAL",
+      "averageBill": 920,
+      "ownershipType": "OWNER",
+      "areaAvailable": 120,
+      "interestLevel": "HIGH",
+      "urgency": "IMMEDIATE",
+      "channel": "WHATSAPP",
+      "initialMessage": "Gostaria de uma proposta urgente, consumo alto e quero comecar este mes."
+    },
+    "expectedClassification": "HOT"
+  },
+  {
+    "scenario": "Hot commercial lead",
+    "description": "Lead comercial com consumo elevado e urgencia, deve ser classificado como HOT.",
+    "payload": {
+      "name": "Alessandro Lima",
+      "phone": "+55 11 98888-4321",
+      "email": "alessandro.lima@empresa.com",
+      "city": "Sao Paulo",
+      "state": "SP",
+      "propertyType": "COMMERCIAL",
+      "averageBill": 950,
+      "ownershipType": "BUSINESS_OWNER",
+      "areaAvailable": 450,
+      "interestLevel": "HIGH",
+      "urgency": "IMMEDIATE",
+      "channel": "EMAIL",
+      "initialMessage": "Preciso de proposta para instalacao em telhado comercial, com urgencia."
+    },
+    "expectedClassification": "HOT"
+  },
+  {
+    "scenario": "Warm pricing research",
+    "description": "Lead morno que esta pesquisando precos e planeja investir em breve, deve ser classificado como WARM.",
+    "payload": {
+      "name": "Bruna Fernandes",
+      "phone": "+55 11 97777-0000",
+      "email": "bruna.fernandes@example.com",
+      "city": "Sorocaba",
+      "state": "SP",
+      "propertyType": "RESIDENTIAL",
+      "averageBill": 460,
+      "ownershipType": "OWNER",
+      "areaAvailable": 100,
+      "interestLevel": "MEDIUM",
+      "urgency": "THIS_MONTH",
+      "channel": "WEB_FORM",
+      "initialMessage": "Estou calculando orcamento e gostaria de um contato daqui a algumas semanas."
+    },
+    "expectedClassification": "WARM"
+  },
+  {
+    "scenario": "Cold curious lead",
+    "description": "Lead frio que so esta curioso e nao tem urgencia; deve ser classificado como COLD.",
+    "payload": {
+      "name": "Carlos Alberto",
+      "phone": "+55 11 96666-1111",
+      "email": "carlos.alberto@example.com",
+      "city": "Belo Horizonte",
+      "state": "MG",
+      "propertyType": "RESIDENTIAL",
+      "averageBill": 220,
+      "ownershipType": "OWNER",
+      "interestLevel": "LOW",
+      "urgency": "EXPLORING",
+      "channel": "CHAT",
+      "initialMessage": "Queria saber se compensa instalar paineis solares no meu apartamento."
+    },
+    "expectedClassification": "COLD"
+  },
+  {
+    "scenario": "Out-of-coverage lead",
+    "description": "Lead fora da area de atuacao (estado invalido), deve ser classificado como INVALID.",
+    "payload": {
+      "name": "Daniela Rocha",
+      "phone": "+55 92 99999-2222",
+      "email": "daniela.rocha@example.com",
+      "city": "Manaus",
+      "state": "AM",
+      "propertyType": "RESIDENTIAL",
+      "averageBill": 510,
+      "ownershipType": "OWNER",
+      "interestLevel": "HIGH",
+      "urgency": "THIS_MONTH",
+      "channel": "WEB_FORM",
+      "initialMessage": "Tenho interesse, mas moro no Amazonas. Quero saber se atendem."
+    },
+    "expectedClassification": "INVALID"
+  },
+  {
+    "scenario": "Rented property lead",
+    "description": "Lead com imovel alugado (ownershipType TENANT), deve ser aceito e receber classificacao coerente.",
+    "payload": {
+      "name": "Eduardo Santos",
+      "phone": "+55 11 95555-3333",
+      "email": "eduardo.santos@example.com",
+      "city": "Curitiba",
+      "state": "PR",
+      "propertyType": "RESIDENTIAL",
+      "averageBill": 520,
+      "ownershipType": "TENANT",
+      "interestLevel": "HIGH",
+      "urgency": "THIS_MONTH",
+      "channel": "WHATSAPP",
+      "initialMessage": "Alugo o imovel, mas posso conversar com o proprietario, quero entender custos."
+    },
+    "expectedClassification": "WARM"
+  },
+  {
+    "scenario": "High bill + urgency",
+    "description": "Lead com conta muito alta e urgencia imediata (mas interesse medio), deve ser classificado como HOT.",
+    "payload": {
+      "name": "Fernanda Castro",
+      "phone": "+55 11 94444-4444",
+      "email": "fernanda.castro@example.com",
+      "city": "Campinas",
+      "state": "SP",
+      "propertyType": "RESIDENTIAL",
+      "averageBill": 980,
+      "ownershipType": "OWNER",
+      "interestLevel": "MEDIUM",
+      "urgency": "IMMEDIATE",
+      "channel": "EMAIL",
+      "initialMessage": "Meu consumo e muito alto e preciso resolver ja."
+    },
+    "expectedClassification": "HOT"
+  },
+  {
+    "scenario": "Minimal data lead",
+    "description": "Lead sem e-mail e sem area disponivel (dados opcionais omitidos), deve ser aceito pelo webhook.",
+    "payload": {
+      "name": "Gustavo Pereira",
+      "phone": "+55 11 93333-5555",
+      "city": "Sao Paulo",
+      "state": "SP",
+      "propertyType": "RESIDENTIAL",
+      "averageBill": 320,
+      "ownershipType": "OWNER",
+      "interestLevel": "LOW",
+      "urgency": "EXPLORING",
+      "channel": "WEB_FORM"
+    },
+    "expectedClassification": "COLD"
+  },
+  {
+    "scenario": "Lead to validate follow-up automation",
+    "description": "Lead que chamara atencao para follow-up automatico quando o createdAt for ajustado (usado em testes manuais de automacao).",
+    "payload": {
+      "name": "Helena Martins",
+      "phone": "+55 11 92222-6666",
+      "email": "helena.martins@example.com",
+      "city": "Ribeirao Preto",
+      "state": "SP",
+      "propertyType": "RESIDENTIAL",
+      "averageBill": 480,
+      "ownershipType": "OWNER",
+      "interestLevel": "MEDIUM",
+      "urgency": "THIS_MONTH",
+      "channel": "WHATSAPP",
+      "initialMessage": "Estou na fase de pesquisa e posso responder em alguns dias."
+    },
+    "expectedClassification": "WARM"
+  },
+  {
+    "scenario": "Invalid payload lead",
+    "description": "Payload mal formatado / faltando campos obrigatorios, deve retornar erro 400 do webhook.",
+    "payload": {
+      "name": "Ivan Gomes",
+      "phone": "123",
+      "city": "Sao Paulo",
+      "state": "SP",
+      "propertyType": "RESIDENTIAL",
+      "averageBill": -50,
+      "ownershipType": "OWNER",
+      "interestLevel": "HIGH",
+      "urgency": "IMMEDIATE",
+      "channel": "WHATSAPP"
+    },
+    "expectedStatusCode": 400
+  }
+]
